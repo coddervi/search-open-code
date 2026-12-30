@@ -3,30 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101522">
-  <meta name="description" content="BAGET Search — поиск по собственному индексу BAGET и DuckDuckGo в одной выдаче.">
-  <title>BAGET Search</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="BAGET Search — единый поиск по BAGET Web и DuckDuckGo.">
+  <title>BAGET Search — найди своё</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/" aria-label="BAGET Search — главная"><span class="brand-mark">B</span><span>BAGET <b>Search</b></span></a><nav><a href="/policy.html">Политика обработки данных</a><a href="https://6ios.search.bagetproject.space/">Версия для iOS 6</a></nav></header>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="BAGET Search">
+      <img src="/logo.svg" width="38" height="38" alt="">
+      <span class="brand-name">BAGET<span>Search</span></span>
+    </a>
+    <nav><a href="/about.html">О проекте</a><a href="/policy.html">Политика</a><a class="ios-link" href="https://6ios.search.bagetproject.space/">iOS 6</a></nav>
+  </header>
   <main>
     <section class="hero">
-      <div class="eyebrow">ПОИСК БЕЗ ЛИШНЕГО</div>
-      <h1>Найди своё.</h1>
-      <p class="subtitle">BAGET Web и DuckDuckGo — вместе, в одной выдаче.</p>
-      <form id="search-form" class="searchbox">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="query" name="q" type="search" maxlength="240" placeholder="Что будем искать?" autocomplete="off" required>
-        <button type="submit">Найти <span aria-hidden="true">→</span></button>
+      <a class="hero-logo" href="/" aria-label="BAGET Search"><img src="/logo.svg" alt="Логотип BAGET Search"><span>BAGET<span>Search</span></span></a>
+      <p class="tagline">Ищи шире. Находи быстрее.</p>
+      <form id="search-form" class="searchbox" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="query" name="q" type="search" maxlength="240" placeholder="Введите запрос или адрес сайта" autocomplete="off" required>
+        <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
       </form>
-      <div class="sources"><span><i class="dot baget"></i> BAGET Web</span><span><i class="dot duck"></i> DuckDuckGo</span><span class="source-hint">Оба источника включены автоматически</span></div>
+      <div class="sources"><span><i class="dot baget"></i> BAGET Web</span><span class="plus">+</span><span><i class="dot duck"></i> DuckDuckGo</span><span class="source-note">Одна выдача · два источника</span></div>
+      <div class="quick-links">
+        <a href="https://bagetproject.space/"><span class="tile-icon baget-tile">B</span><span>BAGET</span></a>
+        <a href="https://github.com/coddervi/SzAI"><span class="tile-icon ai-tile">✳</span><span>SzAI</span></a>
+        <a href="https://github.com/coddervi/bgtvpnclient"><span class="tile-icon vpn-tile">⌁</span><span>BGT VPN</span></a>
+        <a href="https://github.com/coddervi/bplay"><span class="tile-icon play-tile">▶</span><span>BPlay</span></a>
+      </div>
     </section>
-    <section id="status" class="status" aria-live="polite"></section>
-    <section id="results" class="results" aria-live="polite"></section>
-    <footer><span>© BAGET Search</span><span><a href="/policy.html">Обработка данных</a> · <a href="https://6ios.search.bagetproject.space/">iOS 6 Classic</a></span></footer>
+    <section class="search-area">
+      <div id="status" class="status" aria-live="polite"></div>
+      <section id="results" class="results" aria-live="polite"></section>
+    </section>
   </main>
+  <footer><span>© 2026 BAGET Search</span><div><a href="/about.html">О проекте</a><a href="/policy.html">Обработка данных</a><a href="/terms.html">Условия</a><a href="mailto:privacy@bagetproject.space">Связаться</a><a href="https://6ios.search.bagetproject.space/">Версия для iOS 6</a></div></footer>
   <script src="/app.js" defer></script>
 </body>
 </html>
