@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="BAGET Search — поиск по собственному индексу BAGET и DuckDuckGo в одной выдаче.">
+  <title>BAGET Search</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/" aria-label="BAGET Search — главная"><span class="brand-mark">B</span><span>BAGET <b>Search</b></span></a><nav><a href="/policy.html">Политика обработки данных</a><a href="https://6ios.search.bagetproject.space/">Версия для iOS 6</a></nav></header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">ПОИСК БЕЗ ЛИШНЕГО</div>
+      <h1>Найди своё.</h1>
+      <p class="subtitle">BAGET Web и DuckDuckGo — вместе, в одной выдаче.</p>
+      <form id="search-form" class="searchbox">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="query" name="q" type="search" maxlength="240" placeholder="Что будем искать?" autocomplete="off" required>
+        <button type="submit">Найти <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="sources"><span><i class="dot baget"></i> BAGET Web</span><span><i class="dot duck"></i> DuckDuckGo</span><span class="source-hint">Оба источника включены автоматически</span></div>
+    </section>
+    <section id="status" class="status" aria-live="polite"></section>
+    <section id="results" class="results" aria-live="polite"></section>
+    <footer><span>© BAGET Search</span><span><a href="/policy.html">Обработка данных</a> · <a href="https://6ios.search.bagetproject.space/">iOS 6 Classic</a></span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
