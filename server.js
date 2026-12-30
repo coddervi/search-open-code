@@ -1,104 +1,20 @@
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC = path.join(ROOT, "public");
-const INDEX_FILE = path.join(ROOT, "data", "index.json");
-const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || "0.0.0.0";
-const MAX_QUERY = 240;
-const REQUEST_TIMEOUT = 8000;
-const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".json":"application/json; charset=utf-8", ".ico":"image/x-icon" };
-
-const send = (res, status, data, type = "application/json; charset=utf-8") => {
-  res.writeHead(status, { "Content-Type": type, "X-Content-Type-Options":"nosniff", "Referrer-Policy":"strict-origin-when-cross-origin", "X-Frame-Options":"DENY", "Cache-Control":"no-store" });
-  res.end(type.startsWith("application/json") ? JSON.stringify(data) : data);
-};
-
-function normalizeText(value = "") {
-  return String(value).toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-}
-
-async function searchBaget(query) {
-  let pages = [];
-  try { pages = JSON.parse(await fs.readFile(INDEX_FILE, "utf8")); } catch { return []; }
-  const terms = normalizeText(query).split(/\s+/).filter(Boolean);
-  return pages.map(page => {
-    const title = normalizeText(page.title);
-    const description = normalizeText(page.description);
-    const url = normalizeText(page.url);
-    const haystack = title + " " + description + " " + url;
-    const score = terms.reduce((n, term) => n + (title.includes(term) ? 5 : 0) + (description.includes(term) ? 2 : 0) + (url.includes(term) ? 1 : 0), 0);
-    return { title: page.title, url: page.url, snippet: page.description, source: "BAGET Web", score };
-  }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0, 10);
-}
-
-function decodeDuckLink(raw) {
-  try {
-    const u = new URL(raw, "https://duckduckgo.com");
-    const redirected = u.searchParams.get("uddg");
-    const target = redirected ? decodeURIComponent(redirected) : u.href;
-    const parsed = new URL(target);
-    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : null;
-  } catch { return null; }
-}
-
-function extractDuckResults(html) {
-  const results = [];
-  const blocks = html.split(/<div[^>]+class="[^"]*result[^"]*"[^>]*>/i).slice(1);
-  for (const block of blocks) {
-    const linkMatch = block.match(/<a[^>]+class="[^"]*result__a[^"]*"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
-    if (!linkMatch) continue;
-    const url = decodeDuckLink(linkMatch[1]);
-    if (!url) continue;
-    const title = linkMatch[2].replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').trim();
-    const snippetMatch = block.match(/<a[^>]+class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/i) || block.match(/<div[^>]+class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
-    const snippet = (snippetMatch?.[1] || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').trim();
-    if (title) results.push({ title, url, snippet, source: "DuckDuckGo" });
-    if (results.length >= 10) break;
-  }
-  return results;
-}
-
-async function searchDuckDuckGo(query) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
-  try {
-    const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query);
-    const response = await fetch(url, { signal: controller.signal, headers: { "User-Agent":"BAGETSearch/0.1 (+https://search.bagetproject.space)", "Accept":"text/html" } });
-    if (!response.ok) throw new Error("DuckDuckGo returned " + response.status);
-    return extractDuckResults(await response.text());
-  } finally { clearTimeout(timer); }
-}
-
-const server = http.createServer(async (req, res) => {
-  try {
-    const parsed = new URL(req.url, "http://" + (req.headers.host || "localhost"));
-    if (parsed.pathname === "/api/health") return send(res, 200, { ok:true, service:"BAGET Search", version:"0.1.0" });
-    if (parsed.pathname === "/api/search") {
-      const q = (parsed.searchParams.get("q") || "").trim();
-      if (!q) return send(res, 400, { error:"Введите поисковый запрос." });
-      if (q.length > MAX_QUERY) return send(res, 400, { error:"Запрос слишком длинный." });
-      const local = await searchBaget(q);
-      let external = [];
-      let providerError = null;
-      try { external = await searchDuckDuckGo(q); } catch (error) { providerError = "DuckDuckGo временно недоступен."; }
-      const results = [...local, ...external];
-      return send(res, 200, { query:q, results, counts:{ baget:local.length, duckduckgo:external.length }, providerError, note:"BAGET Web и DuckDuckGo — независимые источники. Внешние результаты предоставляются DuckDuckGo." });
-    }
-    if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { error:"Method not allowed" });
-    let requested = decodeURIComponent(parsed.pathname === "/" ? "/index.html" : parsed.pathname);
-    const file = path.resolve(PUBLIC, "." + requested);
-    if (!file.startsWith(PUBLIC + path.sep) && file !== path.join(PUBLIC, "index.html")) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
-    const body = await fs.readFile(file);
-    const type = MIME[path.extname(file)] || "application/octet-stream";
-    res.writeHead(200, { "Content-Type":type, "X-Content-Type-Options":"nosniff", "Referrer-Policy":"strict-origin-when-cross-origin", "X-Frame-Options":"DENY" });
-    return req.method === "HEAD" ? res.end() : res.end(body);
-  } catch (error) {
-    if (error.code === "ENOENT") return send(res, 404, "Not found", "text/plain; charset=utf-8");
-    return send(res, 500, { error:"Внутренняя ошибка сервера." });
-  }
-});
-server.listen(PORT, HOST, () => console.log("BAGET Search listening on " + HOST + ":" + PORT));
+import {fileURLToPath} from "node:url";
+const ROOT=path.dirname(fileURLToPath(import.meta.url)),PUBLIC=path.join(ROOT,"public"),INDEX_FILE=path.join(ROOT,"data","index.json");
+const PORT=Number(process.env.PORT||3000),HOST=process.env.HOST||"0.0.0.0",MAX_QUERY=240,TIMEOUT=8000;
+const MIME={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".json":"application/json; charset=utf-8",".xml":"application/xml; charset=utf-8",".txt":"text/plain; charset=utf-8"};
+const rate=new Map();
+function send(res,status,data,type="application/json; charset=utf-8"){res.writeHead(status,{"Content-Type":type,"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"DENY","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Cache-Control":"no-store"});res.end(type.startsWith("application/json")?JSON.stringify(data):data)}
+function limited(ip){const now=Date.now(),entry=rate.get(ip)||{start:now,count:0};if(now-entry.start>60000){entry.start=now;entry.count=0}entry.count++;rate.set(ip,entry);if(rate.size>2000)for(const [key,value] of rate)if(now-value.start>120000)rate.delete(key);return entry.count>25}
+function norm(v=""){return String(v).toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\p{L}\p{N}]+/gu," ").trim()}
+async function searchBaget(query){let pages=[];try{pages=JSON.parse(await fs.readFile(INDEX_FILE,"utf8"))}catch{return []}const terms=norm(query).split(/\s+/).filter(Boolean);return pages.map(p=>{const title=norm(p.title),desc=norm(p.description),url=norm(p.url);const score=terms.reduce((n,t)=>n+(title.includes(t)?5:0)+(desc.includes(t)?2:0)+(url.includes(t)?1:0),0);return{title:p.title,url:p.url,snippet:p.description,source:"BAGET Web",score}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,10)}
+function decodeEntities(s){return s.replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">")}
+function decodeDuckLink(raw){try{const u=new URL(decodeEntities(raw),"https://duckduckgo.com");const redirect=u.searchParams.get("uddg");const target=redirect?new URL(redirect,"https://duckduckgo.com"):u;if(!["http:","https:"].includes(target.protocol))return null;return target.href}catch{return null}}
+function extractDuckResults(html){const results=[];const blocks=html.split(/<div[^>]+class=["'][^"']*result[^"']*["'][^>]*>/i).slice(1);for(const block of blocks){const m=block.match(/<a[^>]+class=["'][^"']*result__a[^"']*["'][^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);if(!m)continue;const url=decodeDuckLink(m[1]);if(!url)continue;const title=decodeEntities(m[2].replace(/<[^>]*>/g,"").trim());const sm=block.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|div)>/i);const snippet=decodeEntities((sm?.[1]||"").replace(/<[^>]*>/g,"").trim());if(title)results.push({title,url,snippet,source:"DuckDuckGo"});if(results.length===10)break}return results}
+async function searchDuckDuckGo(q){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),TIMEOUT);try{const r=await fetch("https://html.duckduckgo.com/html/?q="+encodeURIComponent(q),{signal:controller.signal,headers:{"User-Agent":"Mozilla/5.0 (compatible; BAGETSearch/0.1; +https://search.bagetproject.space/about.html)","Accept":"text/html"}});if(!r.ok)throw new Error("Provider status "+r.status);return extractDuckResults(await r.text())}finally{clearTimeout(timer)}}
+function combine(a,b){const out=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])out.push(a[i]);if(b[i])out.push(b[i])}return out}
+const server=http.createServer(async(req,res)=>{try{if(!["GET","HEAD"].includes(req.method))return send(res,405,{error:"Method not allowed"});const parsed=new URL(req.url,"http://localhost");if(parsed.pathname==="/api/health")return send(res,200,{ok:true,service:"BAGET Search",version:"0.2.0"});if(parsed.pathname==="/api/search"){const ip=(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").toString().split(",")[0].trim();if(limited(ip))return send(res,429,{error:"Слишком много запросов. Попробуйте чуть позже."});const q=(parsed.searchParams.get("q")||"").trim();if(!q)return send(res,400,{error:"Введите поисковый запрос."});if(q.length>MAX_QUERY)return send(res,400,{error:"Запрос слишком длинный."});const local=await searchBaget(q);let external=[],providerError=null;try{external=await searchDuckDuckGo(q)}catch{providerError="DuckDuckGo временно недоступен."}return send(res,200,{query:q,results:combine(local,external),counts:{baget:local.length,duckduckgo:external.length},providerError})}
+let pathname;try{pathname=decodeURIComponent(parsed.pathname)}catch{return send(res,400,"Bad request","text/plain; charset=utf-8")}if(pathname==="/")pathname="/index.html";const base=pathname.startsWith("/classic/")?ROOT:PUBLIC;const relative=pathname.startsWith("/classic/")?pathname.slice(1):pathname.slice(1);const file=path.resolve(base,relative);if(file!==base&&!file.startsWith(base+path.sep))return send(res,403,"Forbidden","text/plain; charset=utf-8");const body=await fs.readFile(file);res.writeHead(200,{"Content-Type":MIME[path.extname(file)]||"application/octet-stream","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"DENY","Cache-Control":"public, max-age=300"});return req.method==="HEAD"?res.end():res.end(body)}catch(error){if(error.code==="ENOENT")return send(res,404,"Not found","text/plain; charset=utf-8");return send(res,500,{error:"Внутренняя ошибка сервера."})}});
+server.listen(PORT,HOST,()=>console.log("BAGET Search listening on "+HOST+":"+PORT));
