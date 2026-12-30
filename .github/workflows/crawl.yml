@@ -1,5 +1,12 @@
 name: Refresh BAGET Web index
 on:
+  push:
+    branches: [main]
+    paths:
+      - "crawler.js"
+      - "data/seeds.json"
+      - ".github/workflows/crawl.yml"
+      - "package.json"
   workflow_dispatch:
   schedule:
     - cron: "23 3 * * 1"
