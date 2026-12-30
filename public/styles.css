@@ -35,3 +35,13 @@ body.logo-forest .hero-logo img,body.logo-forest .brand img{filter:hue-rotate(85
 @media(max-width:600px){.image-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.image-card img{height:125px}.map-card iframe{height:300px}}
 
 @media(max-width:650px){.search-tabs{gap:4px;margin-top:16px;justify-content:flex-start}.search-tabs button{padding:11px 15px;font-size:14px}}
+
+.settings-page{width:min(720px,calc(100% - 36px));margin:55px auto 80px;flex:1}
+.settings-page h1{font-size:30px;letter-spacing:-.8px;margin:0 0 8px}.settings-intro{color:#707782;font-size:14px;line-height:1.55;margin:0 0 28px}
+.settings-group{border:1px solid #e8ebef;border-radius:17px;padding:20px;margin:14px 0;background:#fff}
+.settings-group h2{font-size:17px;margin:0 0 5px}.settings-group>p{font-size:13px;color:#7a818a;margin:0 0 16px}
+.provider-option{display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:12px;cursor:pointer}
+.provider-option:hover{background:#f7f8fa}.provider-option input{width:18px;height:18px;accent-color:#2878ed}
+.provider-option strong{display:block;font-size:14px;font-weight:600}.provider-option small{display:block;color:#828994;font-size:12px;margin-top:3px}
+.settings-saved{min-height:20px;color:#218653;font-size:12px;margin:8px 0 0 10px}
+.settings-back{display:inline-block;margin-top:10px;color:#2878ed;text-decoration:none;font-size:13px}
