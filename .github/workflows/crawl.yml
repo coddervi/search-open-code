@@ -16,8 +16,9 @@ jobs:
       - name: Crawl allowed seed sites
         run: npm run crawl
         env:
-          CRAWL_MAX_PAGES: "30"
-          CRAWL_DELAY_MS: "1500"
+          CRAWL_MAX_PAGES: "500"
+          CRAWL_DELAY_MS: "1200"
+          CRAWL_MAX_PER_HOST: "35"
       - name: Commit index changes
         run: |
           if ! git diff --quiet -- data/index.json public/search-index.json; then
