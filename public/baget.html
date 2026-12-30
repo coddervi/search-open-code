@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="BAGET — сервисы, приложения и полезные инструменты экосистемы BAGET Project.">
+  <title>BAGET — сервисы и инструменты</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/baget.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/logo.svg" width="36" height="36" alt=""><span>BAGET</span></a>
+    <nav><a href="/">Поиск</a><a href="/ios6.html">iOS 6</a><a href="/about.html">О проекте</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <span class="eyebrow">BAGET PROJECT</span>
+      <h1>Всё нужное.<br><span>В одном месте.</span></h1>
+      <p>Приложения экосистемы и лёгкие инструменты, которые работают прямо в браузере.</p>
+      <div class="pills"><span>Без регистрации</span><span>Без тяжёлых приложений</span><span>Часть инструментов работает офлайн</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="eyebrow">ПРОЕКТЫ</span><h2>Приложения BAGET</h2></div><span class="section-note">Внешние приложения</span></div>
+      <div class="cards">
+        <a class="app-card featured" href="https://www.rustore.ru/catalog/app/com.meteosfera.pogoda" target="_blank" rel="noopener noreferrer">
+          <div class="app-icon weather">☀</div><div class="card-content"><span class="status live">RuStore</span><h3>Метеосфера</h3><p>Погодное приложение для Android.</p><span class="card-link">Скачать в RuStore ↗</span></div>
+        </a>
+        <a class="app-card" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener noreferrer"><div class="app-icon ai">✳</div><div class="card-content"><span class="status">Приложение</span><h3>SzAI</h3><p>AI-ассистент с выбором моделей.</p><span class="card-link">GitHub ↗</span></div></a>
+        <a class="app-card" href="https://github.com/coddervi/bgtvpnclient" target="_blank" rel="noopener noreferrer"><div class="app-icon vpn">⌁</div><div class="card-content"><span class="status">Приложение</span><h3>BGT VPN</h3><p>Клиент для подключения к VPN.</p><span class="card-link">GitHub ↗</span></div></a>
+        <a class="app-card" href="https://github.com/coddervi/bplay" target="_blank" rel="noopener noreferrer"><div class="app-icon play">▶</div><div class="card-content"><span class="status">Приложение</span><h3>BPlay</h3><p>Библиотека игр и лаунчер для Windows.</p><span class="card-link">GitHub ↗</span></div></a>
+        <a class="app-card" href="https://github.com/coddervi/bagettv" target="_blank" rel="noopener noreferrer"><div class="app-icon tv">▣</div><div class="card-content"><span class="status">Проект</span><h3>BAGET TV</h3><p>Телевизионная платформа.</p><span class="card-link">GitHub ↗</span></div></a>
+        <a class="app-card" href="https://github.com/coddervi/offlinenet" target="_blank" rel="noopener noreferrer"><div class="app-icon net">⌘</div><div class="card-content"><span class="status">Проект</span><h3>BAGET NET</h3><p>Локальные сетевые и офлайн-сервисы.</p><span class="card-link">GitHub ↗</span></div></a>
+        <a class="app-card" href="https://github.com/coddervi/zala-ios" target="_blank" rel="noopener noreferrer"><div class="app-icon zala">◉</div><div class="card-content"><span class="status">Приложение</span><h3>Zala</h3><p>Мессенджер с локальной связью.</p><span class="card-link">GitHub ↗</span></div></a>
+      </div>
+    </section>
+
+    <section class="section tools-section">
+      <div class="section-head"><div><span class="eyebrow">BAGET TOOLS</span><h2>Инструменты</h2></div><span class="section-note">Работают в браузере</span></div>
+      <div class="tool-layout">
+        <aside class="tool-nav" aria-label="Инструменты">
+          <button class="tool-tab active" data-tool="json">JSON Formatter</button>
+          <button class="tool-tab" data-tool="text">Текстовый счётчик</button>
+          <button class="tool-tab" data-tool="codec">Base64 и URL</button>
+          <button class="tool-tab" data-tool="password">Генератор паролей</button>
+          <button class="tool-tab" data-tool="uuid">UUID Generator</button>
+          <button class="tool-tab" data-tool="color">Конвертер цветов</button>
+          <button class="tool-tab" data-tool="units">Конвертер единиц</button>
+          <button class="tool-tab" data-tool="hash">SHA-256</button>
+          <button class="tool-tab" data-tool="timer">Таймер и секундомер</button>
+          <button class="tool-tab" data-tool="notes">Заметки</button>
+        </aside>
+        <div class="tool-panel">
+          <div id="tool-content"></div>
+          <p class="privacy-note">Обработка происходит на этом устройстве. Текст и заметки не отправляются на сервер BAGET.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><span>© 2026 BAGET Project</span><a href="/">BAGET Search</a></footer>
+  <script src="/baget.js" defer></script>
+</body>
+</html>
