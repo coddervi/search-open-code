@@ -25,5 +25,5 @@ while(queue.length&&visited.size<MAX_PAGES){const url=queue.shift();if(visited.h
  try{const response=await fetch(url,{headers:{"User-Agent":USER_AGENT,"Accept":"text/html"},redirect:"error",signal:AbortSignal.timeout(TIMEOUT)});if(!response.ok||!response.headers.get("content-type")?.includes("text/html"))continue;const html=(await response.text()).slice(0,1500000);const page=extract(html,response.url);if(page.title)pages.set(response.url,{title:page.title,url:response.url,description:page.description});for(const link of page.links){const next=new URL(link);if(allowedHosts.has(next.hostname)&&!visited.has(link)&&queue.length<MAX_PAGES*4)queue.push(link)}console.log("indexed",response.url)}catch(error){console.log("skip",url,error.message)}await sleep(DELAY)}
 let old=[];try{old=JSON.parse(await fs.readFile(INDEX,"utf8"))}catch{}
 const merged=new Map(old.map(p=>[p.url,p]));for(const p of pages.values())merged.set(p.url,p);
-await fs.writeFile(INDEX,JSON.stringify([...merged.values()],null,2)+"\n");
+await fs.writeFile(INDEX,JSON.stringify([...merged.values()],null,2)+"\n");\nawait fs.mkdir(path.join(ROOT,"public"),{recursive:true});\nawait fs.writeFile(path.join(ROOT,"public","search-index.json"),JSON.stringify([...merged.values()])+"\\n");
 console.log("Crawl complete. Visited:",visited.size,"new/updated:",pages.size,"total:",merged.size);
