@@ -11,6 +11,14 @@ async function showMode(mode){
   status.textContent=mode==="videos"?"Ищем видео…":"Ищем товары…";
   try{const suffix=mode==="videos"?" videos":" products";const response=await fetch("/api/search?q="+encodeURIComponent(currentQuery+suffix)),data=await response.json();if(!response.ok)throw new Error(data.error||"Ошибка поиска");render(data.results||[]);status.textContent=(mode==="videos"?"Видео":"Товары")+" · результаты веб-поиска";}catch(error){status.textContent=error.message||"Ошибка поиска"}return;
  }
+ if(mode==="maps"){
+  let provider="osm";try{provider=localStorage.getItem("baget-map-provider")||"osm"}catch(error){}
+  if(provider==="google"||provider==="yandex"){
+   const card=document.createElement("div");card.className="map-card";const caption=document.createElement("div");caption.className="map-caption";
+   const name=provider==="google"?"Google Картах":"Яндекс Картах";caption.textContent="Открыть запрос «"+currentQuery+"» в ";
+   const link=document.createElement("a");link.href=provider==="google"?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(currentQuery):"https://yandex.ru/maps/?text="+encodeURIComponent(currentQuery);link.target="_blank";link.rel="noopener noreferrer";link.textContent=name;caption.append(link);card.append(caption);results.append(card);status.textContent="Поиск откроется на сайте "+name;return;
+  }
+ }
  status.textContent=mode==="images"?"Ищем изображения…":"Ищем место на карте…";
  try{
   const response=await fetch("/api/"+mode+"?q="+encodeURIComponent(currentQuery)),data=await response.json();
