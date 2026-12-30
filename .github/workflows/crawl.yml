@@ -1,0 +1,31 @@
+name: Refresh BAGET Web index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+permissions:
+  contents: write
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Crawl allowed seed sites
+        run: npm run crawl
+        env:
+          CRAWL_MAX_PAGES: "30"
+          CRAWL_DELAY_MS: "1500"
+      - name: Commit index changes
+        run: |
+          if ! git diff --quiet -- data/index.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/index.json
+            git commit -m "Refresh BAGET Web search index"
+            git push
+          else
+            echo "Index is already up to date."
+          fi
