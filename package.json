@@ -1,0 +1,11 @@
+{
+  "name": "baget-search",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lightweight two-source search engine: BAGET Web + DuckDuckGo",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=20.0.0" }
+}
