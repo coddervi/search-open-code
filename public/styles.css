@@ -45,3 +45,13 @@ body.logo-forest .hero-logo img,body.logo-forest .brand img{filter:hue-rotate(85
 .provider-option strong{display:block;font-size:14px;font-weight:600}.provider-option small{display:block;color:#828994;font-size:12px;margin-top:3px}
 .settings-saved{min-height:20px;color:#218653;font-size:12px;margin:8px 0 0 10px}
 .settings-back{display:inline-block;margin-top:10px;color:#2878ed;text-decoration:none;font-size:13px}
+
+/* BAGET Search landing page */
+.home-section-title{font-size:14px;font-weight:600;color:#626a74;margin:8px 0 12px}
+.home-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-result{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid #edf0f3;border-radius:12px;color:#245ca8;text-decoration:none;font-size:14px;min-width:0}
+.home-result:hover{background:#f7f9fc;border-color:#dbe5f4}
+.home-result small{font-size:11px;color:#818995;overflow-wrap:anywhere}
+.external-search-link{display:inline-flex;align-items:center;margin:14px 0;padding:13px 18px;border:1px solid #dfe5ee;border-radius:12px;color:#1b5eb5;text-decoration:none;font-size:14px}
+.external-search-link:hover{background:#f6f9ff}
+@media(max-width:520px){.home-results{grid-template-columns:1fr}}
