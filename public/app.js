@@ -1,3 +1,4 @@
+function getMapProvider(){try{return localStorage.getItem("baget-map-provider")||"osm"}catch{return "osm"}}
 const form=document.querySelector("#search-form"),input=document.querySelector("#query"),status=document.querySelector("#status"),results=document.querySelector("#results"),tabs=document.querySelector("#search-tabs");
 let currentQuery="",lastResults=[];
 function safeUrl(value){try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:null}catch{return null}}
@@ -22,8 +23,12 @@ async function showMode(mode){
   }else{
    const p=data.result;if(!p){status.textContent="Место не найдено. Попробуйте уточнить запрос.";return}
    const lat=Number(p.lat),lon=Number(p.lon),d=.025,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C"),card=document.createElement("div");card.className="map-card";
-   const frame=document.createElement("iframe");frame.title="Карта: "+p.name;frame.loading="lazy";frame.referrerPolicy="no-referrer";frame.src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+encodeURIComponent(lat+","+lon);
-   const caption=document.createElement("div");caption.className="map-caption";caption.textContent=p.name+" · ";const link=document.createElement("a");link.href="https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=15/"+lat+"/"+lon;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть большую карту";caption.append(link);card.append(frame,caption);results.append(card);status.textContent="Карта · OpenStreetMap";
+   const provider=getMapProvider(),query=encodeURIComponent(p.name);let frameUrl="",openUrl="",providerName="";
+   if(provider==="yandex"){providerName="Яндекс Карты";frameUrl="https://yandex.ru/map-widget/v1/?mode=search&text="+query+"&z=12";openUrl="https://yandex.ru/maps/?text="+query}
+   else if(provider==="google"){providerName="Google Maps";frameUrl="https://maps.google.com/maps?q="+query+"&output=embed";openUrl="https://www.google.com/maps/search/?api=1&query="+query}
+   else{providerName="OpenStreetMap";frameUrl="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+encodeURIComponent(lat+","+lon);openUrl="https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=15/"+lat+"/"+lon}
+   const frame=document.createElement("iframe");frame.title=providerName+": "+p.name;frame.loading="lazy";frame.referrerPolicy="no-referrer";frame.src=frameUrl;
+   const caption=document.createElement("div");caption.className="map-caption";caption.textContent=p.name+" · "+providerName+" · ";const link=document.createElement("a");link.href=openUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть большую карту";caption.append(link);card.append(frame,caption);results.append(card);status.textContent="Карта · "+providerName;
   }
  }catch(error){status.textContent=error.message||"Ошибка поиска"}
 }
