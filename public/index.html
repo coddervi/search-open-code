@@ -1,48 +1,47 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="BAGET Search — независимый поиск по собственной базе сайтов BAGET Web.">
-  <title>BAGET Search — найди своё</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="BAGET Search — независимый поиск по собственной базе проиндексированных страниц.">
+<title>BAGET Search</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="BAGET Search">
-      <img src="/logo.svg" width="38" height="38" alt="BAGET Search">
-      <span class="brand-name">BAGET<span>Search</span></span>
-    </a>
-    <nav><a href="/baget.html">BAGET</a><a href="/settings.html">Настройки</a><a href="/about.html">О проекте</a><a href="/policy.html">Политика</a><a class="ios-link" href="/ios6.html">iOS 6</a></nav>
-  </header>
-  <main>
-    <section class="hero">
-      <a class="hero-logo" href="/" aria-label="BAGET Search"><img src="/logo.svg" alt="Логотип BAGET Search"><span>BAGET<span>Search</span></span></a>
-      <p class="tagline">Ищи шире. Находи быстрее.</p>
-      <form id="search-form" class="searchbox" role="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-        <input id="query" name="q" type="search" maxlength="240" placeholder="Введите запрос или адрес сайта" autocomplete="off" required>
-        <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
-      </form>
-      <nav id="search-tabs" class="search-tabs" aria-label="Категории поиска"><button type="button" class="active" data-mode="search">Поиск</button><button type="button" data-mode="images">Картинки</button><button type="button" data-mode="videos">Видео</button><button type="button" data-mode="maps">Карты</button><button type="button" data-mode="products">Товары</button></nav>
-      <div class="sources"><span><i class="dot baget"></i> Собственный индекс BAGET Web</span><span class="source-note">Поиск по страницам, которые проиндексировал BAGET</span></div>
-      <div class="quick-links">
-        <a href="https://bagetproject.space/"><span class="tile-icon baget-tile">B</span><span>BAGET</span></a>
-        <a href="https://github.com/coddervi/SzAI"><span class="tile-icon ai-tile">✳</span><span>SzAI</span></a>
-        <a href="https://github.com/coddervi/bgtvpnclient"><span class="tile-icon vpn-tile">⌁</span><span>BGT VPN</span></a>
-        <a href="https://github.com/coddervi/bplay"><span class="tile-icon play-tile">▶</span><span>BPlay</span></a>
-      </div>
-      <button id="logo-customize" class="customize-button" type="button" aria-label="Сменить оформление логотипа">✦ Кастомизация</button>
-      <span id="logo-style-name" class="logo-style-name" aria-live="polite">Оформление: классика</span>
-    </section>
-    <section class="search-area">
-      <div id="status" class="status" aria-live="polite"></div>
-      <section id="results" class="results" aria-live="polite"></section>
-    </section>
-  </main>
-  <footer><span>© 2026 BAGET Search</span><div><a href="/about.html">О проекте</a><a href="/policy.html">Обработка данных</a><a href="/terms.html">Условия</a><a href="mailto:privacy@bagetproject.space">Связаться</a><a href="/ios6.html">Версия для iOS 6</a></div></footer>
-  <script src="/app.js" defer></script>
-</body>
-</html>
+<header class="header">
+<a class="brand" href="/" aria-label="BAGET Search"><span class="brand-mark">B</span><span>BAGET</span></a>
+<nav class="main-nav"><a class="selected" href="/">Поиск</a><a href="/baget.html">Сервисы BAGET</a><a href="/settings.html">Настройки</a></nav>
+<a class="about-link" href="/about.html">О проекте</a>
+</header>
+<main>
+<section class="home" id="home">
+<div class="home-brand"><span class="brand-mark large">B</span><span>BAGET<span class="brand-light"> Search</span></span></div>
+<p class="subtitle">Находи нужное в интернете</p>
+<form id="search-form" class="searchbox" role="search">
+<input id="query" name="q" type="search" maxlength="240" placeholder="Найдётся всё. Ну, почти." autocomplete="off" required>
+<button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+</form>
+<div class="categories" id="search-tabs" aria-label="Категории поиска">
+<button class="active" data-mode="search" type="button">Всё</button><button data-mode="images" type="button">Картинки</button><button data-mode="videos" type="button">Видео</button><button data-mode="maps" type="button">Карты</button><button data-mode="products" type="button">Товары</button>
+</div>
+<div class="home-note"><span class="status-dot"></span><span>Собственный индекс BAGET Web</span><span class="note-muted">· без стороннего поискового API</span></div>
+</section>
+<section class="search-page" id="search-page" hidden>
+<div class="search-header">
+<a class="brand compact" href="/"><span class="brand-mark">B</span><span>BAGET</span></a>
+<form id="results-form" class="searchbox results-search" role="search"><input id="results-query" type="search" maxlength="240" placeholder="Поиск по интернету" autocomplete="off" required><button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></form>
+</div>
+<div class="results-layout">
+<div class="results-main">
+<div class="categories result-categories" id="result-tabs">
+<button class="active" data-mode="search" type="button">Всё</button><button data-mode="images" type="button">Картинки</button><button data-mode="videos" type="button">Видео</button><button data-mode="maps" type="button">Карты</button><button data-mode="products" type="button">Товары</button>
+</div>
+<div id="status" class="status" aria-live="polite"></div><section id="results" class="results" aria-live="polite"></section>
+</div>
+<aside class="side-info"><div class="side-card"><strong>BAGET Search</strong><p>Независимый поисковик с собственной базой страниц.</p><a href="/about.html">Как это работает</a></div><div class="side-card"><strong>Свои сервисы</strong><a href="/baget.html">Все проекты BAGET →</a></div></aside>
+</div>
+</section>
+</main>
+<footer><span>© 2026 BAGET Search</span><div><a href="/about.html">О проекте</a><a href="/policy.html">Конфиденциальность</a><a href="/terms.html">Условия</a><a href="/ios6.html">iOS 6</a></div></footer>
+<script src="/app.js" defer></script>
+</body></html>
