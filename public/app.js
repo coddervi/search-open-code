@@ -1,7 +1,29 @@
-const form=document.querySelector("#search-form"),input=document.querySelector("#query"),status=document.querySelector("#status"),results=document.querySelector("#results");
+const form=document.querySelector("#search-form"),input=document.querySelector("#query"),status=document.querySelector("#status"),results=document.querySelector("#results"),tabs=document.querySelector("#search-tabs");
+let currentQuery="",lastResults=[];
 function safeUrl(value){try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:null}catch{return null}}
 function render(items){results.replaceChildren();if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Ничего не найдено. Попробуйте изменить запрос.";results.append(empty);return}for(const item of items){const url=safeUrl(item.url);if(!url)continue;const article=document.createElement("article");article.className="result";const source=document.createElement("div");source.className="result-source"+(item.source==="DuckDuckGo"?" duck":"");source.textContent=item.source;const heading=document.createElement("h2"),link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;heading.append(link);const address=document.createElement("div");address.className="result-url";address.textContent=url;const snippet=document.createElement("p");snippet.textContent=item.snippet||"";article.append(source,heading,address,snippet);results.append(article)}}
-form.addEventListener("submit",async event=>{event.preventDefault();const q=input.value.trim();if(!q)return;status.textContent="Ищем в BAGET Web и DuckDuckGo…";results.replaceChildren();try{const response=await fetch("/api/search?q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}),data=await response.json();if(!response.ok)throw new Error(data.error||"Ошибка поиска");render(data.results||[]);const c=data.counts||{baget:0,duckduckgo:0};status.textContent="Результаты: "+(c.baget+c.duckduckgo)+" · BAGET Web: "+c.baget+" · DuckDuckGo: "+c.duckduckgo;if(data.providerError)status.textContent+=" · "+data.providerError}catch(error){status.textContent=error.message||"Не удалось выполнить поиск."}});
+async function showMode(mode){
+ tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));results.replaceChildren();
+ if(mode==="all"){render(lastResults);return}
+ status.textContent=mode==="images"?"Ищем изображения…":"Ищем место на карте…";
+ try{
+  const response=await fetch("/api/"+mode+"?q="+encodeURIComponent(currentQuery)),data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Сервис временно недоступен");
+  if(mode==="images"){
+   if(!data.results.length){status.textContent="Изображения не найдены.";return}
+   const grid=document.createElement("div");grid.className="image-grid";
+   data.results.forEach(item=>{const a=document.createElement("a");a.className="image-card";a.href=item.page;a.target="_blank";a.rel="noopener noreferrer";const img=document.createElement("img");img.src=item.thumb;img.alt=item.title;img.loading="lazy";const label=document.createElement("span");label.textContent=item.title;a.append(img,label);grid.append(a)});
+   results.append(grid);status.textContent="Картинки · Wikimedia Commons";
+  }else{
+   const p=data.result;if(!p){status.textContent="Место не найдено. Попробуйте уточнить запрос.";return}
+   const lat=Number(p.lat),lon=Number(p.lon),d=.025,bbox=[lon-d,lat-d,lon+d,lat+d].join("%2C"),card=document.createElement("div");card.className="map-card";
+   const frame=document.createElement("iframe");frame.title="Карта: "+p.name;frame.loading="lazy";frame.referrerPolicy="no-referrer";frame.src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+encodeURIComponent(lat+","+lon);
+   const caption=document.createElement("div");caption.className="map-caption";caption.textContent=p.name+" · ";const link=document.createElement("a");link.href="https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=15/"+lat+"/"+lon;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Открыть большую карту";caption.append(link);card.append(frame,caption);results.append(card);status.textContent="Карта · OpenStreetMap";
+  }
+ }catch(error){status.textContent=error.message||"Ошибка поиска"}
+}
+tabs.addEventListener("click",event=>{const b=event.target.closest("button[data-mode]");if(b)showMode(b.dataset.mode)});
+form.addEventListener("submit",async event=>{event.preventDefault();const q=input.value.trim();if(!q)return;currentQuery=q;tabs.hidden=false;showMode("all");status.textContent="Ищем в BAGET Web и DuckDuckGo…";try{const response=await fetch("/api/search?q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}),data=await response.json();if(!response.ok)throw new Error(data.error||"Ошибка поиска");lastResults=data.results||[];render(lastResults);const c=data.counts||{baget:0,duckduckgo:0};status.textContent="Результаты: "+(c.baget+c.duckduckgo)+" · BAGET Web: "+c.baget+" · DuckDuckGo: "+c.duckduckgo;if(data.providerError)status.textContent+=" · "+data.providerError}catch(error){status.textContent=error.message||"Не удалось выполнить поиск."}});
 
 const customizeButton=document.querySelector("#logo-customize"),styleName=document.querySelector("#logo-style-name");
 if(customizeButton&&styleName){
