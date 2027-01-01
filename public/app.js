@@ -2,7 +2,7 @@
 (()=>{
 const $=s=>document.querySelector(s),form=$("#search-form"),resultForm=$("#results-form"),input=$("#query"),resultInput=$("#results-query");
 let mode="search",activeQuery="";
-const api="/api/search";
+const api="https://baget-search-api.bagetproject.workers.dev/api/search";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showResults(q){
  activeQuery=q.trim();if(!activeQuery)return;
