@@ -23,10 +23,10 @@
 <input id="query" name="q" type="search" maxlength="240" placeholder="Найдётся всё. Ну, почти." autocomplete="off" required>
 <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
 </form>
-<div class="categories" id="search-tabs" aria-label="Категории поиска">
+<div class="engine-row"><label for="engine">Искать через</label><select id="engine"><option value="yandex">Яндекс</option><option value="google">Google</option><option value="bing">Bing</option><option value="brave">Brave Search</option></select><span>Откроется отдельная страница с результатами</span></div>\n<div class="categories" id="search-tabs" aria-label="Категории поиска">
 <button class="active" data-mode="search" type="button">Всё</button><button data-mode="images" type="button">Картинки</button><button data-mode="videos" type="button">Видео</button><button data-mode="maps" type="button">Карты</button><button data-mode="products" type="button">Товары</button>
 </div>
-<div class="home-note"><span class="status-dot"></span><span>Собственный индекс BAGET Web</span><span class="note-muted">· без стороннего поискового API</span></div>
+<div class="home-note"><span class="status-dot"></span><span>Поиск через популярные поисковые системы</span><span class="note-muted">· без собственного индекса</span></div>
 </section>
 <section class="search-page" id="search-page" hidden>
 <div class="search-header">
