@@ -18,7 +18,7 @@ async function runSearch(q){
   const data=await response.json();
   if(!Array.isArray(data.results))throw new Error(data.error||"Некорректный ответ поискового сервера.");
   if(!data.results.length){status.textContent="По запросу ничего не найдено.";return;}
-  status.textContent="Результаты Яндекса · "+data.results.length;
+  status.textContent=(data.source==="BAGET + Yandex"?"BAGET + Яндекс":data.source==="BAGET"?"BAGET Web":"Результаты Яндекса")+" · "+data.results.length;
   out.innerHTML=data.results.map(r=>'<article class="result-card"><div class="breadcrumb">'+esc(r.domain||"")+'</div><h2><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a></h2><a class="result-url" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.url)+'</a><p class="snippet">'+esc(r.snippet||"")+'</p></article>').join("");
  }catch(e){status.textContent="Не удалось выполнить поиск";out.innerHTML='<div class="empty"><strong>'+esc(e.message)+'</strong><p>Проверь подключение поискового API. Запрос не будет перенаправлен на чужой сайт.</p></div>';}
 }
